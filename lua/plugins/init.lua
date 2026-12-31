@@ -109,4 +109,27 @@ return {
       return require "configs.null-ls"
     end,
   },
+  {
+    "github/copilot.vim",
+    event = "InsertEnter",
+    cmd = "Copilot",
+    init = function()
+      vim.g.copilot_no_tab_map = true
+    end,
+  },
+  {
+    "hrsh7th/nvim-cmp",
+    opts = function(_, opts)
+      local cmp_tab = opts.mapping["<Tab>"].i
+      opts.mapping["<Tab>"].i = function(fallback)
+        local keys = vim.fn["copilot#Accept"] ""
+        if keys ~= "" then
+          require("cmp").close()
+          vim.api.nvim_feedkeys(keys, "n", false)
+        else
+          cmp_tab(fallback)
+        end
+      end
+    end,
+  },
 }
