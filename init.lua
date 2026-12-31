@@ -24,24 +24,47 @@ require("lazy").setup({
 
   { import = "plugins" },
 }, lazy_config)
-local dapui = require('dapui')
-local dap = require('dap')
--- Открыть DAP UI при запуске отладки
-dap.listeners.after.event_session_started["dapui_config"] = function()
-    dapui.open()
-end
 
--- Закрыть UI после завершения отладки
-dap.listeners.after.event_exited["dapui_config"] = function()
-    dapui.close()
-end
 -- load theme
 dofile(vim.g.base46_cache .. "defaults")
 dofile(vim.g.base46_cache .. "statusline")
 
 require "options"
 require "nvchad.autocmds"
+require("configs.cpp").setup()
 
 vim.schedule(function()
   require "mappings"
 end)
+
+-- Гарантируем включение относительной нумерации при старте
+vim.api.nvim_create_autocmd("VimEnter", {
+  callback = function()
+    vim.opt.number = true
+    vim.opt.relativenumber = true
+  end,
+})
+
+-- Команды для диагностики neotest
+vim.api.nvim_create_user_command('NeotestDiag', function()
+  vim.cmd('luafile ' .. vim.fn.stdpath('config') .. '/test_neotest.lua')
+end, { desc = "Run neotest diagnostics" })
+
+vim.api.nvim_create_user_command('NeotestReload', function()
+  -- Перезагружаем neotest конфигурацию
+  package.loaded['configs.neotest'] = nil
+  package.loaded['neotest'] = nil
+  package.loaded['neotest-go'] = nil
+
+  vim.notify("Reloading neotest...", vim.log.levels.INFO)
+
+  local ok, err = pcall(function()
+    require('configs.neotest')
+  end)
+
+  if ok then
+    vim.notify("✓ Neotest reloaded successfully", vim.log.levels.INFO)
+  else
+    vim.notify("✗ Failed to reload: " .. tostring(err), vim.log.levels.ERROR)
+  end
+end, { desc = "Reload neotest configuration" })

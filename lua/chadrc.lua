@@ -8,8 +8,8 @@ local M = {}
 -- wombat
 -- mito-laser
 M.base46 = {
-	theme = "ashes",
-  transparency= true,
+	theme = "sunrise_breeze",
+  transparency= false,
   nvdash = {
     load_on_startup = true
   }
